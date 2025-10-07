@@ -14,28 +14,13 @@ USERS = {
     "manager": {"password": "mgr123", "role": "Manager"},
 }
 
-# -----------------------------
-# Session State Helper
-# -----------------------------
-def check_login():
-    if "logged_in" not in st.session_state:
-        st.session_state.logged_in = False
-    return st.session_state.logged_in
-
-def login(username, password):
-    if username in USERS and USERS[username]["password"] == password:
-        st.session_state.logged_in = True
-        st.session_state.username = username
-        st.session_state.role = USERS[username]["role"]
-        st.success(f"✅ Welcome {username}! Role: {st.session_state.role}")
-    else:
-        st.error("❌ Invalid username or password")
-
-def logout():
+# Initialize session state
+if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
-    for key in ["username", "role"]:
-        st.session_state.pop(key, None)
-    st.info("You have been logged out.")
+if "user" not in st.session_state:
+    st.session_state.user = None
+if "role" not in st.session_state:
+    st.session_state.role = None
 
 # -----------------------------
 # Sample Data
@@ -66,7 +51,7 @@ cases = [
 # -----------------------------
 def main():
     st.set_page_config(page_title="D365 SLA Manager", layout="wide")
-    st.title("💼 D365 SLA Configuration Manager")
+    st.title("💼 Escalert")
 
     if not check_login():
         st.subheader("🔐 Please log in to continue")
@@ -81,9 +66,9 @@ def main():
     st.sidebar.title("Navigation")
     page = st.sidebar.radio("Go to", [
         "👤 User Dashboard",
-        "⚙️ Step 1: D365 Configuration",
-        "📁 Step 2: Data Fields",
-        "🔗 Step 3: Power Automate",
+#        "⚙️ Step 1: D365 Configuration",
+#        "📁 Step 2: Data Fields",
+#        "🔗 Step 3: Power Automate",
         "📊 SLA Dashboard",
         "😡 Customer Sentiment Dashboard",
     ])
@@ -101,6 +86,31 @@ def main():
         dashboard_page()
     elif page == "😡 Customer Sentiment Dashboard":
         sentiment_dashboard()
+
+# -----------------------------
+# Authentication Functions
+# -----------------------------
+def check_login():
+    """
+    Checks if the user is currently logged in by accessing the session state.
+
+    Returns:
+        bool: True if user is logged in, False otherwise. Value is retrieved from st.session_state.logged_in
+    """
+    return st.session_state.logged_in
+
+def login(username, password):
+    if username in USERS and USERS[username]["password"] == password:
+        st.session_state.logged_in = True
+        st.session_state.username = username
+        st.session_state.role = USERS[username]["role"]
+        return True
+    return False
+
+def logout():
+    st.session_state.logged_in = False
+    st.session_state.user = None
+    st.session_state.role = None
 
 # -----------------------------
 # Pages
@@ -313,5 +323,4 @@ def dashboard_page():
 # -----------------------------
 # Run App
 # -----------------------------
-if __name__ == "__main__":
-    main()
+
